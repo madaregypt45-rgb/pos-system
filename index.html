@@ -1,1854 +1,272 @@
-﻿<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منفذ بيع المنظفات | نظام خصم الموظفين (1.5%) و OTP</title>
-  <!-- خط تجوال العربي الحديث لتحسين القراءة والواجهة المحاسبية -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <!-- تحميل Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Tajawal', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#eefbf7',
-              100: '#d5f4eb',
-              500: '#0d9488',
-              600: '#0f766e',
-              700: '#115e59',
-              800: '#134e4a',
-              900: '#042f2e',
-            }
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    body {
-      font-family: 'Tajawal', system-ui, sans-serif;
-      background-color: #f4f7f9;
-      color: #0f172a;
-    }
-
-    /* تنسيق الطباعة للتقارير وسندات الخصم */
-    @media print {
-      .no-print {
-        display: none !important;
-      }
-      body {
-        background-color: #ffffff !important;
-      }
-      .print-card {
-        box-shadow: none !important;
-        border: 1px solid #cbd5e1 !important;
-      }
-    }
-
-    /* حركة ناعمة لإشعارات التنبيه */
-    @keyframes slideDown {
-      from {
-        opacity: 0;
-        transform: translateY(-10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    .animate-toast {
-      animation: slideDown 0.25s ease-out forwards;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منفذ بيع المنظفات</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--ink:#12343b;--bg:#eef5f5;--card:#fff;--ac:#1a8f91;--ac2:#f2c94c;--bad:#d64545;--ok:#2e9b5f;--bd:#d5e4e4;--tx:#14282c;--mu:#5d7478}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1b1e;--card:#162a2e;--bd:#264146;--tx:#e4f1f1;--mu:#8fa9ad;--ink:#0a1416}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 'IBM Plex Sans Arabic',Tahoma,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:var(--ink);color:#fff;padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1}
+nav{display:flex;gap:6px;padding:10px 14px;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--bd)}
+nav button{border:0;background:none;padding:8px 14px;border-radius:8px;font:inherit;color:var(--mu);cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--ac);color:#fff}
+main{padding:14px;max-width:1200px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+@media(max-width:800px){.g2{grid-template-columns:1fr}}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kp div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.kp b{display:block;font-size:22px;color:var(--ac)}
+input,select{font:inherit;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);width:100%}
+label{font-size:13px;color:var(--mu);display:block;margin:8px 0 3px}
+.b{font:inherit;border:0;border-radius:8px;padding:9px 14px;background:var(--ac);color:#fff;cursor:pointer;font-weight:600}
+.b.s{background:var(--bd);color:var(--tx)}.b.d{background:var(--bad)}.b.y{background:var(--ac2);color:#222}
+.b:disabled{opacity:.45;cursor:not-allowed}.b.sm{padding:4px 9px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1;min-width:110px}.row>button{flex:0 0 auto}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px;max-height:340px;overflow:auto}
+.pg button{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;font:inherit;color:var(--tx);cursor:pointer;text-align:right;min-height:72px}
+.pg button:hover{border-color:var(--ac)}.pg small{display:block;color:var(--mu)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:right}th{color:var(--mu);font-weight:600}
+.tw{overflow-x:auto}
+.tag{padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.t-ok{background:#d9f2e4;color:#1d6b40}.t-no{background:#fadcdc;color:#9c2b2b}.t-w{background:#fbf0c8;color:#7a5b00}
+.tot div{display:flex;justify-content:space-between;padding:3px 0}
+.tot .n{font-size:20px;font-weight:700;color:var(--ac);border-top:1px dashed var(--bd);margin-top:4px;padding-top:8px}
+.hide{display:none!important}
+#login{max-width:360px;margin:10vh auto}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:99;max-width:90vw}
+#toast.on{opacity:1}
+dialog{border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font:inherit;min-width:280px}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}.bar i{display:block;height:14px;background:var(--ac);border-radius:4px}
+#pin{text-align:center;font-size:26px;letter-spacing:8px}
+</style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
 
-  <!-- حاوية الإشعارات العلوية (بديل آمن وواضح عن alert/confirm) -->
-  <div id="toast-container" class="fixed top-4 left-4 right-4 sm:left-6 sm:right-auto z-50 flex flex-col gap-2 max-w-md no-print"></div>
+<div id="login" class="card">
+  <h2 style="margin-top:0">🧼 تسجيل الدخول</h2>
+  <label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username">
+  <label>كلمة السر</label><input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')signIn()">
+  <p><button class="b" onclick="signIn()">دخول</button></p>
+</div>
 
-  <!-- نافذة تأكيد مخصصة داخل التطبيق (بديل confirm) -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 space-y-4">
-      <div class="flex items-start gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 font-extrabold text-lg">!</div>
-        <div>
-          <h3 id="confirm-title" class="text-lg font-bold text-slate-900">تأكيد الإجراء</h3>
-          <p id="confirm-message" class="text-sm text-slate-600 mt-1 leading-relaxed">هل أنت متأكد من تنفيذ هذا الإجراء؟</p>
+<div id="app" class="hide">
+<header><h1 id="hn"></h1><span id="who"></span><button class="b s sm" onclick="signOut()">خروج</button></header>
+<nav id="nav"></nav>
+<main>
+
+<section id="t-cash">
+  <div class="g2">
+    <div>
+      <div class="card">
+        <h3 style="margin-top:0">1. الموظف</h3>
+        <div class="row">
+          <div><label>الرقم الوظيفي</label><input id="eid" oninput="pick(this.value)"></div>
+          <div><label>أو اختر من الدليل</label><select id="esel" onchange="pick(this.value)"></select></div>
+        </div>
+        <div id="einfo" style="margin-top:10px;color:var(--mu)"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">2. الأصناف</h3>
+        <input id="q" placeholder="ابحث بالاسم أو امسح الباركود ثم Enter" oninput="grid()" onkeydown="if(event.key==='Enter')scan()">
+        <div class="pg" id="pg"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3 style="margin-top:0">السلة</h3>
+        <div class="tw"><table id="cart"></table></div>
+        <div class="tot" id="tot"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="b" id="sellbtn" onclick="askPin()">🔐 إتمام البيع (PIN الموظف)</button>
+          <button class="b s" onclick="cart=[];rc()">تفريغ</button>
         </div>
       </div>
-      <div class="flex items-center justify-end gap-2 pt-2">
-        <button id="confirm-cancel-btn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm transition">
-          إلغاء
-        </button>
-        <button id="confirm-ok-btn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition shadow-sm">
-          تأكيد المتابعة
-        </button>
+      <div class="card hide" id="done">
+        <h3 style="margin-top:0;color:var(--ok)">✅ تمت العملية</h3>
+        <div id="dinfo"></div>
+        <label>سطر الملاحظات لبرنامج الأمين</label><input id="amin" readonly>
+        <div class="row" style="margin-top:10px">
+          <button class="b s" onclick="navigator.clipboard.writeText(amin.value);toast('تم النسخ')">نسخ السطر</button>
+          <button class="b" onclick="printSale()">🖨️ طباعة</button>
+          <button class="b y" onclick="newSale()">عملية جديدة</button>
+        </div>
       </div>
     </div>
   </div>
+</section>
 
-  <!-- الترويسة الرئيسية للتطبيق -->
-  <header class="bg-gradient-to-l from-brand-800 via-brand-700 to-slate-900 text-white shadow-lg border-b border-brand-900/40 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <!-- اسم المنفذ والهوية -->
-        <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-2xl shrink-0">
-            🧼
-          </div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 id="header-outlet-name" class="text-xl sm:text-2xl font-extrabold tracking-tight">
-                منفذ بيع المنظفات - فرع الشركة
-              </h1>
-              <span id="header-discount-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-amber-400 text-slate-950 shadow-sm">
-                خصم الموظفين: 1.5% ثابت
-              </span>
-            </div>
-            <p class="text-xs sm:text-sm text-brand-100 mt-0.5">
-              تحقق لمرة واحدة عبر رمز OTP + قفل تلقائي لمنع التلاعب + مطابقة مباشرة مع برنامج الأمين
-            </p>
-          </div>
-        </div>
+<section id="t-inv" class="hide"><div class="card">
+  <div class="row"><button class="b" onclick="exportCsv()">📥 تصدير CSV</button></div>
+  <div class="tw"><table id="itb"></table></div>
+</div></section>
 
-        <!-- ملخص سريع للأداء اللحظي -->
-        <div class="grid grid-cols-3 gap-2 sm:gap-3 bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl p-2.5 sm:px-4">
-          <div class="text-center px-2">
-            <div class="text-[11px] text-brand-100">فواتير خصم مؤكدة</div>
-            <div id="stat-confirmed-count" class="text-base sm:text-lg font-extrabold text-white">0</div>
-          </div>
-          <div class="text-center px-2 border-x border-white/15">
-            <div class="text-[11px] text-brand-100">إجمالي الخصومات</div>
-            <div id="stat-total-discount" class="text-base sm:text-lg font-extrabold text-amber-300">0.00</div>
-          </div>
-          <div class="text-center px-2">
-            <div class="text-[11px] text-brand-100">موظفون مقفلون</div>
-            <div id="stat-locked-employees" class="text-base sm:text-lg font-extrabold text-rose-200">0</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- شريط التبويبات التنقلية داخل التطبيق -->
-      <nav class="flex items-center gap-2 overflow-x-auto pt-4 mt-4 border-t border-white/15 pb-1" aria-label="أقسام النظام">
-        <button data-tab="pos" type="button" class="tab-btn active-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition bg-white text-brand-800 shadow-sm">
-          <span>🧾</span>
-          <span>شاشة الكاشير والـ OTP</span>
-        </button>
-        <button data-tab="employees" type="button" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition text-brand-100 hover:bg-white/10">
-          <span>👥</span>
-          <span>إدارة الموظفين والقفل التلقائي</span>
-        </button>
-        <button data-tab="audit" type="button" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition text-brand-100 hover:bg-white/10">
-          <span>📋</span>
-          <span>سجل الفواتير والمطابقة مع الأمين</span>
-          <span id="pending-reconcile-badge" class="px-2 py-0.5 text-xs rounded-full bg-amber-400 text-slate-950 font-extrabold">0</span>
-        </button>
-        <button data-tab="settings" type="button" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition text-brand-100 hover:bg-white/10">
-          <span>⚙️</span>
-          <span>الإعدادات والربط</span>
-        </button>
-      </nav>
+<section id="t-emp" class="hide">
+  <div class="card">
+    <h3 style="margin-top:0">إضافة / تعديل موظف</h3>
+    <div class="row">
+      <div><label>الرقم الوظيفي</label><input id="f_id"></div>
+      <div><label>الاسم</label><input id="f_name"></div>
+      <div><label>القسم</label><input id="f_dept"></div>
+      <div><label>الهاتف</label><input id="f_ph"></div>
+      <div><label>حد المرات</label><input id="f_lim" type="number"></div>
+      <div><label>حد المبلغ</label><input id="f_max" type="number"></div>
     </div>
-  </header>
-
-  <!-- المحتوى الرئيسي للتطبيق -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
-
-    <!-- ===================================================================== -->
-    <!-- التبويب 1: شاشة الكاشير والتحقق عبر OTP                                 -->
-    <!-- ===================================================================== -->
-    <section id="tab-pos" class="tab-panel space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-        <!-- العمود الأيمن: بيانات الفاتورة واختيار الموظف (7 أعمدة) -->
-        <div class="lg:col-span-7 space-y-6">
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6 space-y-5">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-              <div>
-                <h2 class="text-lg font-extrabold text-slate-900">1. بيانات الموظف وقيمة فاتورة المنظفات</h2>
-                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">أدخل الرقم الوظيفي أو اختر الموظف للتحقق الفوري من أهليته للخصم</p>
-              </div>
-              <span class="text-xs font-bold px-3 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">
-                خطوة 1 من 2
-              </span>
-            </div>
-
-            <!-- اختيار أو إدخال الموظف -->
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
-              <div class="sm:col-span-4">
-                <label for="pos-emp-id-input" class="block text-sm font-bold text-slate-700 mb-1.5">
-                  الرقم الوظيفي
-                </label>
-                <input
-                  id="pos-emp-id-input"
-                  type="text"
-                  placeholder="مثال: 101"
-                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none transition"
-                />
-              </div>
-              <div class="sm:col-span-8">
-                <label for="pos-emp-select" class="block text-sm font-bold text-slate-700 mb-1.5">
-                  أو اختر الموظف من دليل الشركة
-                </label>
-                <select
-                  id="pos-emp-select"
-                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none transition"
-                >
-                  <option value="">-- اختر موظفاً --</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- بطاقة حالة الموظف المحدد -->
-            <div id="pos-employee-status-box" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition">
-              <div class="text-sm text-slate-500 text-center py-2">
-                لم يتم تحديد موظف بعد. اختر موظفاً أو اكتب رقمه الوظيفي لعرض حالته وأهليته للخصم.
-              </div>
-            </div>
-
-            <!-- إدخال قيمة الفاتورة أو اختيار أصناف سريعة -->
-            <div class="space-y-3 pt-1">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label for="pos-gross-amount" class="block text-sm font-bold text-slate-700">
-                  إجمالي الفاتورة قبل الخصم (الإجمالي الخام)
-                </label>
-                <span class="text-xs text-slate-500">أو أضف مبلغاً سريعاً لأصناف المنظفات:</span>
-              </div>
-
-              <div class="relative">
-                <input
-                  id="pos-gross-amount"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  placeholder="0.00"
-                  class="w-full rounded-xl border border-slate-300 px-4 py-3 text-lg font-extrabold text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none transition"
-                />
-                <span id="pos-currency-label" class="absolute left-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-lg">
-                  ج.م
-                </span>
-              </div>
-
-              <!-- أزرار إضافة سريعة لمبالغ منظفات نموذجية -->
-              <div class="flex flex-wrap gap-2">
-                <button type="button" data-quick-add="150" class="quick-amount-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-brand-100 hover:text-brand-800 text-slate-700 transition">
-                  + 150 (سائل جلي ومسحوق)
-                </button>
-                <button type="button" data-quick-add="300" class="quick-amount-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-brand-100 hover:text-brand-800 text-slate-700 transition">
-                  + 300 (كرتون معطرات وكلور)
-                </button>
-                <button type="button" data-quick-add="500" class="quick-amount-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-brand-100 hover:text-brand-800 text-slate-700 transition">
-                  + 500 (تشكيلة شهرية كاملة)
-                </button>
-                <button type="button" id="pos-clear-amount-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 transition mr-auto">
-                  تصفير المبلغ
-                </button>
-              </div>
-            </div>
-
-            <!-- الحاسبة التلقائية للخصم والصافي -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-gradient-to-br from-slate-900 to-brand-900 text-white rounded-2xl p-4">
-              <div class="bg-white/10 rounded-xl p-3">
-                <div class="text-xs text-brand-100">الإجمالي قبل الخصم</div>
-                <div id="calc-gross" class="text-lg font-extrabold mt-1">0.00</div>
-              </div>
-              <div class="bg-amber-400/20 border border-amber-300/30 rounded-xl p-3">
-                <div class="text-xs text-amber-200">قيمة الخصم (<span id="calc-rate-label">1.5</span>%)</div>
-                <div id="calc-discount" class="text-lg font-extrabold text-amber-300 mt-1">0.00</div>
-              </div>
-              <div class="bg-emerald-400/20 border border-emerald-300/30 rounded-xl p-3">
-                <div class="text-xs text-emerald-200">الصافي المستحق بعد الخصم</div>
-                <div id="calc-net" class="text-lg font-extrabold text-emerald-300 mt-1">0.00</div>
-              </div>
-            </div>
-
-            <!-- زر إرسال رمز OTP -->
-            <div class="pt-1">
-              <button
-                id="send-otp-btn"
-                type="button"
-                class="w-full py-3.5 px-5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-extrabold text-base shadow-md shadow-brand-600/20 transition flex items-center justify-center gap-2"
-              >
-                <span>📲</span>
-                <span>إرسال كود OTP للموظف</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- العمود الأيسر: التحقق من الكود وإصدار المرجع للأمين (5 أعمدة) -->
-        <div class="lg:col-span-5 space-y-6">
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6 space-y-5">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-              <div>
-                <h2 class="text-lg font-extrabold text-slate-900">2. تأكيد رمز التحقق (OTP) وقفل الموظف</h2>
-                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">يُرسل الرمز لمرة واحدة بصلاحية محدودة لإثبات موافقة الموظف</p>
-              </div>
-              <span class="text-xs font-bold px-3 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">
-                خطوة 2 من 2
-              </span>
-            </div>
-
-            <!-- معاينة إرسال واتساب / SMS المحاكاة -->
-            <div id="otp-delivery-banner" class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-slate-600 flex items-center gap-1.5">
-                  <span>💬</span>
-                  <span>معاينة إرسال الرسالة (واتساب / SMS)</span>
-                </span>
-                <span id="otp-timer-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">
-                  لا يوجد كود نشط
-                </span>
-              </div>
-              <p id="otp-preview-text" class="text-xs text-slate-500 leading-relaxed">
-                عند الضغط على "إرسال كود OTP للموظف"، سيظهر هنا نص الرسالة المرسلة لهاتف الموظف مع أداة اختبار سريعة لتجربة النظام فوراً.
-              </p>
-              <!-- أداة مساعدة للمعاينة والاختبار الفوري -->
-              <div id="otp-test-helper" class="hidden pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs text-brand-800 font-bold">
-                  كود الاختبار الحالي: <span id="otp-demo-code-value" class="font-mono text-sm bg-brand-100 px-2 py-0.5 rounded-md">----</span>
-                </span>
-                <button id="fill-demo-otp-btn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition">
-                  إدخال الكود تلقائياً للتجربة
-                </button>
-              </div>
-            </div>
-
-            <!-- إدخال كود الـ OTP وتأكيده -->
-            <div class="space-y-3">
-              <label for="pos-otp-input" class="block text-sm font-bold text-slate-700">
-                أدخل رمز التحقق المكون من 4 أرقام
-              </label>
-              <input
-                id="pos-otp-input"
-                type="text"
-                inputmode="numeric"
-                maxlength="4"
-                placeholder="مثال: 4829"
-                class="w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-2xl font-extrabold tracking-[0.4em] focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none transition"
-              />
-              <button
-                id="verify-otp-btn"
-                type="button"
-                disabled
-                class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-extrabold text-base shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2"
-              >
-                <span>🔒</span>
-                <span>تأكيد وقفل الموظف وإصدار رقم المرجع</span>
-              </button>
-            </div>
-
-            <!-- بطاقة النتيجة النهائية الجاهزة للنسخ في برنامج الأمين -->
-            <div id="verified-result-card" class="hidden rounded-2xl border-2 border-emerald-500/40 bg-emerald-50/70 p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-900">
-                  <span>✅</span>
-                  <span>تم تأكيد الخصم وقفل الموظف بنجاح</span>
-                </span>
-                <span id="result-trx-code" class="font-mono text-xs font-extrabold bg-emerald-700 text-white px-2.5 py-1 rounded-lg">
-                  TRX-...
-                </span>
-              </div>
-
-              <div class="text-xs text-slate-700 bg-white rounded-xl p-3 border border-emerald-200 space-y-1">
-                <div><strong>الموظف:</strong> <span id="result-emp-summary">-</span></div>
-                <div><strong>الإجمالي / الخصم / الصافي:</strong> <span id="result-amounts-summary">-</span></div>
-                <div><strong>حالة الأهلية الآن:</strong> <span id="result-lock-summary" class="font-bold text-rose-700">مقفول</span></div>
-              </div>
-
-              <div class="space-y-1.5">
-                <label class="block text-xs font-bold text-slate-700">
-                  سطر جاهز للنسخ في خانة (الملاحظات / البيان) داخل فاتورة الأمين:
-                </label>
-                <div class="flex items-stretch gap-2">
-                  <input
-                    id="ameen-note-line"
-                    type="text"
-                    readonly
-                    class="flex-1 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-bold text-slate-800"
-                  />
-                  <button
-                    id="copy-ameen-note-btn"
-                    type="button"
-                    class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shrink-0"
-                  >
-                    نسخ السطر
-                  </button>
-                </div>
-              </div>
-
-              <div class="flex items-center justify-between pt-1">
-                <button id="print-receipt-btn" type="button" class="text-xs font-bold text-slate-700 hover:text-slate-950 underline">
-                  🖨️ طباعة ملخص الفاتورة
-                </button>
-                <button id="new-pos-sale-btn" type="button" class="text-xs font-extrabold text-brand-700 hover:text-brand-900">
-                  + عملية كاشير جديدة
-                </button>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- التبويب 2: إدارة الموظفين والقفل التلقائي                              -->
-    <!-- ===================================================================== -->
-    <section id="tab-employees" class="tab-panel hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-        <!-- نموذج إضافة أو تعديل موظف (4 أعمدة) -->
-        <div class="lg:col-span-4">
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6 space-y-4">
-            <div class="border-b border-slate-100 pb-3">
-              <h2 id="emp-form-title" class="text-lg font-extrabold text-slate-900">إضافة موظف جديد</h2>
-              <p class="text-xs text-slate-500 mt-0.5">يُستخدم الرقم الوظيفي والهاتف للتحقق عبر OTP ومنع التكرار</p>
-            </div>
-
-            <form id="employee-form" class="space-y-3.5">
-              <input type="hidden" id="emp-edit-original-id" />
-
-              <div>
-                <label for="emp-id-field" class="block text-xs font-bold text-slate-700 mb-1">الرقم الوظيفي *</label>
-                <input id="emp-id-field" type="text" required placeholder="مثال: 105" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold focus:border-brand-600 outline-none" />
-              </div>
-
-              <div>
-                <label for="emp-name-field" class="block text-xs font-bold text-slate-700 mb-1">اسم الموظف الثلاثي *</label>
-                <input id="emp-name-field" type="text" required placeholder="مثال: محمود حسن عبد الله" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold focus:border-brand-600 outline-none" />
-              </div>
-
-              <div>
-                <label for="emp-dept-field" class="block text-xs font-bold text-slate-700 mb-1">القسم / الإدارة</label>
-                <input id="emp-dept-field" type="text" placeholder="مثال: الإنتاج / المبيعات / المخازن" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold focus:border-brand-600 outline-none" />
-              </div>
-
-              <div>
-                <label for="emp-phone-field" class="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف / واتساب *</label>
-                <input id="emp-phone-field" type="text" required placeholder="مثال: 201012345678" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold focus:border-brand-600 outline-none" />
-              </div>
-
-              <div>
-                <label for="emp-limit-field" class="block text-xs font-bold text-slate-700 mb-1">الحد الشهري المسموح (عدد مرات الخصم)</label>
-                <input id="emp-limit-field" type="number" min="1" max="30" value="1" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold focus:border-brand-600 outline-none" />
-              </div>
-
-              <div class="flex items-center gap-2 pt-2">
-                <button type="submit" id="emp-submit-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition">
-                  حفظ الموظف
-                </button>
-                <button type="button" id="emp-cancel-edit-btn" class="hidden py-2.5 px-3.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold text-sm transition">
-                  إلغاء
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-
-        <!-- جدول الموظفين وحالة القفل (8 أعمدة) -->
-        <div class="lg:col-span-8">
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6 space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
-              <div>
-                <h2 class="text-lg font-extrabold text-slate-900">دليل الموظفين وحالة القفل التلقائي</h2>
-                <p class="text-xs text-slate-500 mt-0.5">يتم قفل الموظف تلقائياً بمجرد تأكيد كود OTP واستنفاذ حده الشهري</p>
-              </div>
-              <button id="monthly-reset-all-btn" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs sm:text-sm transition shadow-xs self-start sm:self-auto">
-                🔄 تصفير شهري للجميع
-              </button>
-            </div>
-
-            <!-- شريط بحث وفلترة الموظفين -->
-            <div class="flex flex-col sm:flex-row gap-3">
-              <input id="emp-search-input" type="text" placeholder="ابحث بالاسم أو الرقم الوظيفي أو القسم..." class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-600 outline-none" />
-              <select id="emp-status-filter" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold bg-white focus:border-brand-600 outline-none">
-                <option value="all">كل الحالات</option>
-                <option value="eligible">مسموح بالشراء</option>
-                <option value="used_locked">مقفول (تم الاستخدام)</option>
-                <option value="manual_locked">مقفول يدوياً</option>
-              </select>
-            </div>
-
-            <div class="overflow-x-auto">
-              <table class="w-full text-right border-collapse">
-                <thead>
-                  <tr class="border-b border-slate-200 text-xs font-extrabold text-slate-500 bg-slate-50/80">
-                    <th class="py-3 px-3 rounded-tr-xl">الرقم</th>
-                    <th class="py-3 px-3">الموظف والقسم</th>
-                    <th class="py-3 px-3">واتساب</th>
-                    <th class="py-3 px-3">الاستهلاك الشهري</th>
-                    <th class="py-3 px-3">حالة القفل</th>
-                    <th class="py-3 px-3 rounded-tl-xl text-center">إجراءات</th>
-                  </tr>
-                </thead>
-                <tbody id="employees-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- التبويب 3: سجل الفواتير والمطابقة مع برنامج الأمين                   -->
-    <!-- ===================================================================== -->
-    <section id="tab-audit" class="tab-panel hidden space-y-6">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6 space-y-5 print-card">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 pb-4">
-          <div>
-            <h2 class="text-lg font-extrabold text-slate-900">سجل عمليات الخصم والمطابقة مع برنامج الأمين</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-              طابق أرقام المراجع (`TRX`) في هذا السجل مع خانة الملاحظات في فواتير المبيعات داخل برنامج الأمين
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 no-print">
-            <button id="export-csv-btn" type="button" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs sm:text-sm transition">
-              📥 تصدير CSV / Excel
-            </button>
-            <button id="print-audit-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition">
-              🖨️ طباعة السجل
-            </button>
-          </div>
-        </div>
-
-        <!-- فلاتر البحث والمطابقة -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 no-print">
-          <input id="audit-search-input" type="text" placeholder="ابحث برقم المرجع TRX أو اسم الموظف أو رقمه..." class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-600 outline-none" />
-          <select id="audit-reconcile-filter" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold bg-white focus:border-brand-600 outline-none">
-            <option value="all">جميع الفواتير المؤكدة</option>
-            <option value="pending">معلق / بانتظار المطابقة في الأمين</option>
-            <option value="reconciled">مطابق في الأمين</option>
-          </select>
-          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-600">
-            <span>إجمالي الفواتير الظاهرة:</span>
-            <span id="audit-filtered-count" class="text-sm font-extrabold text-slate-900">0</span>
-          </div>
-        </div>
-
-        <!-- جدول السجل الرقابي -->
-        <div class="overflow-x-auto">
-          <table class="w-full text-right border-collapse">
-            <thead>
-              <tr class="border-b border-slate-200 text-xs font-extrabold text-slate-500 bg-slate-50/80">
-                <th class="py-3 px-3 rounded-tr-xl">الرقم المرجعي</th>
-                <th class="py-3 px-3">الموظف</th>
-                <th class="py-3 px-3">الإجمالي</th>
-                <th class="py-3 px-3">الخصم</th>
-                <th class="py-3 px-3">الصافي</th>
-                <th class="py-3 px-3">التاريخ والوقت</th>
-                <th class="py-3 px-3">مطابقة الأمين</th>
-                <th class="py-3 px-3 rounded-tl-xl text-center no-print">إجراء</th>
-              </tr>
-            </thead>
-            <tbody id="audit-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- التبويب 4: الإعدادات والربط الاختياري وإدارة البيانات تجريبية         -->
-    <!-- ===================================================================== -->
-    <section id="tab-settings" class="tab-panel hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-        <!-- نموذج إعدادات السياسة والربط (7 أعمدة) -->
-        <div class="lg:col-span-7">
-          <form id="settings-form" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6 space-y-5">
-            <div class="border-b border-slate-100 pb-4">
-              <h2 class="text-lg font-extrabold text-slate-900">إعدادات المنفذ ونسبة الخصم والربط الاختياري</h2>
-              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">يعمل التطبيق فورياً بدون أي إعدادات خارجية، ويمكنك ضبط القواعد أو ربط API واتساب</p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label for="set-outlet-name" class="block text-xs font-bold text-slate-700 mb-1">اسم منفذ البيع</label>
-                <input id="set-outlet-name" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold focus:border-brand-600 outline-none" />
-              </div>
-
-              <div>
-                <label for="set-currency" class="block text-xs font-bold text-slate-700 mb-1">رمز العملة</label>
-                <input id="set-currency" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold focus:border-brand-600 outline-none" />
-              </div>
-
-              <div>
-                <label for="set-discount-rate" class="block text-xs font-bold text-slate-700 mb-1">نسبة خصم الموظفين (%)</label>
-                <input id="set-discount-rate" type="number" step="0.1" min="0" max="50" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold focus:border-brand-600 outline-none" />
-              </div>
-
-              <div>
-                <label for="set-otp-minutes" class="block text-xs font-bold text-slate-700 mb-1">مدة صلاحية كود OTP (بالدقائق)</label>
-                <input id="set-otp-minutes" type="number" min="1" max="30" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold focus:border-brand-600 outline-none" />
-              </div>
-
-              <div class="sm:col-span-2">
-                <label for="set-default-limit" class="block text-xs font-bold text-slate-700 mb-1">الحد الشهري الافتراضي لعدد مرات الخصم للموظف</label>
-                <input id="set-default-limit" type="number" min="1" max="30" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold focus:border-brand-600 outline-none" />
-              </div>
-            </div>
-
-            <!-- إعدادات الربط الاختياري بواجهة واتساب API -->
-            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="text-sm font-extrabold text-slate-800">ربط اختياري بـ WhatsApp API / Webhook</h3>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-800">اختياري</span>
-              </div>
-              <p class="text-xs text-slate-500 leading-relaxed">
-                إذا تركته فارغاً، سيعمل التطبيق بالمحاكاة الفورية والاختبار المباشر داخل المتصفح. عند إدخال رابط Webhook، سيرسل التطبيق طلباً بصيغة JSON يحتوي على رقم الهاتف والرسالة تلقائياً.
-              </p>
-              <div>
-                <label for="set-webhook-url" class="block text-xs font-bold text-slate-700 mb-1">رابط Webhook / API URL</label>
-                <input id="set-webhook-url" type="url" placeholder="https://example.com/api/send-otp" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-mono focus:border-brand-600 outline-none" />
-              </div>
-              <div>
-                <label for="set-webhook-token" class="block text-xs font-bold text-slate-700 mb-1">رمز التوثيق (Bearer Token / API Key)</label>
-                <input id="set-webhook-token" type="password" placeholder="اختياري" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-mono focus:border-brand-600 outline-none" />
-              </div>
-            </div>
-
-            <div class="flex justify-end">
-              <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm transition shadow-sm">
-                حفظ الإعدادات
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- إدارة البيانات التجريبية والتنظيف (5 أعمدة) -->
-        <div class="lg:col-span-5 space-y-6">
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6 space-y-4">
-            <div class="border-b border-slate-100 pb-3">
-              <h2 class="text-lg font-extrabold text-slate-900">إدارة بيانات النظام (LocalStorage)</h2>
-              <p class="text-xs text-slate-500 mt-0.5">يتم حفظ جميع الموظفين والسجلات والإعدادات تلقائياً على هذا المتصفح</p>
-            </div>
-
-            <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
-              <div class="p-3.5 rounded-xl bg-brand-50 border border-brand-200 text-brand-900">
-                <strong>استعادة البيانات التجريبية:</strong> يعيد تحميل قائمة موظفي المنظفات النموذجيين والفواتير التجريبية لاختبار كافة السيناريوهات بسهولة.
-              </div>
-              <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900">
-                <strong>مسح جميع البيانات والسجلات:</strong> يفرغ سجل الفواتير وقائمة الموظفين لبدء تشغيل فعلي نظيف من الصفر.
-              </div>
-            </div>
-
-            <div class="flex flex-col gap-2.5 pt-1">
-              <button id="restore-demo-data-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
-                🧪 استعادة البيانات التجريبية
-              </button>
-              <button id="clear-all-data-btn" type="button" class="w-full py-2.5 px-4 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-sm transition">
-                🗑️ مسح جميع البيانات والبدء من الصفر
-              </button>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-  </main>
-
-  <!-- تذييل الصفحة -->
-  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 no-print">
-    نظام إدارة خصم الموظفين لمنفذ بيع المنظفات • يعمل محلياً ويُصدّر بيانات المطابقة لبرنامج الأمين
-  </footer>
-
-  <script>
-    /**
-     * =========================================================================
-     * نظام إدارة خصم الموظفين (1.5%) وتحقق OTP لمنفذ بيع المنظفات
-     * يعمل بالكامل عبر المتصفح مع تخزين تلقائي في localStorage
-     * =========================================================================
-     */
-
-    const STORAGE_KEYS = {
-      EMPLOYEES: 'cleaning_pos_employees_v1',
-      TRANSACTIONS: 'cleaning_pos_transactions_v1',
-      SETTINGS: 'cleaning_pos_settings_v1'
-    };
-
-    // الإعدادات الافتراضية للتطبيق
-    const DEFAULT_SETTINGS = {
-      outletName: 'منفذ بيع المنظفات - فرع الشركة',
-      currency: 'ج.م',
-      discountRate: 1.5,
-      otpExpiryMinutes: 3,
-      defaultMonthlyLimit: 1,
-      webhookUrl: '',
-      webhookToken: ''
-    };
-
-    // بيانات موظفين تجريبية واقعية لشركة منظفات
-    const SAMPLE_EMPLOYEES = [
-      {
-        id: '101',
-        name: 'أحمد محمود السيد',
-        department: 'خط إنتاج المنظفات السائلة',
-        phone: '201011223344',
-        monthlyLimit: 1,
-        usedCount: 0,
-        manualLocked: false
-      },
-      {
-        id: '102',
-        name: 'سارة إبراهيم حسن',
-        department: 'المبيعات والتسويق',
-        phone: '201022334455',
-        monthlyLimit: 1,
-        usedCount: 1, // مستنفد للحد الشهري لاختبار القفل التلقائي
-        manualLocked: false
-      },
-      {
-        id: '103',
-        name: 'محمد علي عبد الفتاح',
-        department: 'المخازن واللوجستيات',
-        phone: '201033445566',
-        monthlyLimit: 2,
-        usedCount: 0,
-        manualLocked: false
-      },
-      {
-        id: '104',
-        name: 'فاطمة الزهراء مصطفى',
-        department: 'الجودة والمختبر',
-        phone: '201044556677',
-        monthlyLimit: 1,
-        usedCount: 0,
-        manualLocked: true // مقفل يدوياً لاختبار حالة القفل اليدوي
-      },
-      {
-        id: '105',
-        name: 'كريم طارق منصور',
-        department: 'الحسابات والمالية',
-        phone: '201055667788',
-        monthlyLimit: 1,
-        usedCount: 0,
-        manualLocked: false
-      }
-    ];
-
-    // سجل فواتير تجريبية أولية للمطابقة مع برنامج الأمين
-    const SAMPLE_TRANSACTIONS = [
-      {
-        trxCode: 'TRX-2026-4821',
-        empId: '102',
-        empName: 'سارة إبراهيم حسن',
-        empDepartment: 'المبيعات والتسويق',
-        grossAmount: 400.00,
-        discountRate: 1.5,
-        discountAmount: 6.00,
-        netAmount: 394.00,
-        createdAt: '2026-12-10 11:20 ص',
-        reconciled: false
-      },
-      {
-        trxCode: 'TRX-2026-3190',
-        empId: '101',
-        empName: 'أحمد محمود السيد',
-        empDepartment: 'خط إنتاج المنظفات السائلة',
-        grossAmount: 250.00,
-        discountRate: 1.5,
-        discountAmount: 3.75,
-        netAmount: 246.25,
-        createdAt: '2026-12-05 02:15 م',
-        reconciled: true
-      }
-    ];
-
-    // حالة التطبيق في الذاكرة
-    let state = {
-      settings: { ...DEFAULT_SETTINGS },
-      employees: [],
-      transactions: [],
-      activeOtp: null, // { empId, code, expiresAt, grossAmount, discountAmount, netAmount, sentAtText }
-      otpIntervalId: null,
-      lastVerifiedTransaction: null
-    };
-
-    // دالة مساعدة لتنسيق الأرقام العشرية بدقة محاسبية
-    function formatMoney(num) {
-      const value = Number(num || 0);
-      return value.toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-    }
-
-    // دالة لتوليد رقم مرجعي فريد لفاتورة الأمين
-    function generateTrxCode() {
-      const year = new Date().getFullYear();
-      const randomNum = Math.floor(1000 + Math.random() * 9000);
-      const suffix = String(Date.now()).slice(-2);
-      return `TRX-${year}-${randomNum}${suffix}`;
-    }
-
-    // دالة لتنسيق التاريخ والوقت الحالي بالعربية
-    function formatNowArabic() {
-      const now = new Date();
-      return now.toLocaleString('ar-EG', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    }
-
-    // عرض إشعار منبثق أنيق بدون استخدام alert()
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const styles = {
-        success: 'bg-emerald-900 text-emerald-50 border-emerald-600',
-        error: 'bg-rose-900 text-rose-50 border-rose-600',
-        warning: 'bg-amber-900 text-amber-50 border-amber-500',
-        info: 'bg-slate-900 text-white border-slate-700'
-      };
-      const icons = {
-        success: '✅',
-        error: '⛔',
-        warning: '⚠️',
-        info: 'ℹ️'
-      };
-
-      const toast = document.createElement('div');
-      toast.className = `animate-toast flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-bold ${styles[type] || styles.info}`;
-      toast.innerHTML = `<span class="text-base shrink-0">${icons[type] || icons.info}</span><span class="leading-snug">${message}</span>`;
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => toast.remove(), 250);
-      }, 3600);
-    }
-
-    // نافذة تأكيد مخصصة تعيد Promise<boolean> بدلاً من confirm()
-    function openConfirmModal(title, message, okText = 'تأكيد المتابعة') {
-      return new Promise((resolve) => {
-        const modal = document.getElementById('confirm-modal');
-        const titleEl = document.getElementById('confirm-title');
-        const msgEl = document.getElementById('confirm-message');
-        const okBtn = document.getElementById('confirm-ok-btn');
-        const cancelBtn = document.getElementById('confirm-cancel-btn');
-
-        titleEl.textContent = title;
-        msgEl.textContent = message;
-        okBtn.textContent = okText;
-
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-
-        const cleanup = (result) => {
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
-          okBtn.removeEventListener('click', onOk);
-          cancelBtn.removeEventListener('click', onCancel);
-          resolve(result);
-        };
-
-        const onOk = () => cleanup(true);
-        const onCancel = () => cleanup(false);
-
-        okBtn.addEventListener('click', onOk);
-        cancelBtn.addEventListener('click', onCancel);
-      });
-    }
-
-    // حفظ الحالة تلقائياً في localStorage
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
-        localStorage.setItem(STORAGE_KEYS.EMPLOYEES, JSON.stringify(state.employees));
-        localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(state.transactions));
-      } catch (err) {
-        console.error('خطأ أثناء حفظ البيانات في localStorage:', err);
-        showToast('تعذر حفظ البيانات محلياً، تحقق من مساحة التخزين بالمتصفح.', 'error');
-      }
-    }
-
-    // تحميل البيانات من localStorage أو تهيئة البيانات التجريبية لأول مرة
-    function loadInitialState() {
-      try {
-        const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-        const savedEmployees = localStorage.getItem(STORAGE_KEYS.EMPLOYEES);
-        const savedTransactions = localStorage.getItem(STORAGE_KEYS.TRANSACTIONS);
-
-        state.settings = savedSettings
-          ? { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) }
-          : { ...DEFAULT_SETTINGS };
-
-        if (savedEmployees !== null) {
-          state.employees = JSON.parse(savedEmployees);
-        } else {
-          state.employees = structuredClone(SAMPLE_EMPLOYEES);
-        }
-
-        if (savedTransactions !== null) {
-          state.transactions = JSON.parse(savedTransactions);
-        } else {
-          state.transactions = structuredClone(SAMPLE_TRANSACTIONS);
-        }
-
-        saveState();
-      } catch (err) {
-        console.error('خطأ عند تحميل البيانات الأولية:', err);
-        state.settings = { ...DEFAULT_SETTINGS };
-        state.employees = structuredClone(SAMPLE_EMPLOYEES);
-        state.transactions = structuredClone(SAMPLE_TRANSACTIONS);
-      }
-    }
-
-    // تحديد حالة الموظف وأهليته للخصم
-    function evaluateEmployeeEligibility(emp) {
-      if (!emp) {
-        return { eligible: false, statusKey: 'none', badgeText: 'غير محدد', reason: '' };
-      }
-      if (emp.manualLocked) {
-        return {
-          eligible: false,
-          statusKey: 'manual_locked',
-          badgeText: 'مقفول يدوياً',
-          reason: 'تم إغلاق صلاحية الخصم لهذا الموظف يدوياً من الإدارة.'
-        };
-      }
-      const limit = Number(emp.monthlyLimit || state.settings.defaultMonthlyLimit || 1);
-      const used = Number(emp.usedCount || 0);
-      if (used >= limit) {
-        return {
-          eligible: false,
-          statusKey: 'used_locked',
-          badgeText: 'مقفول (تم الاستخدام)',
-          reason: `استنفد الموظف حده الشهري المسموح (${used} من ${limit}). لا يمكن منح خصم إضافي تلقائياً.`
-        };
-      }
-      return {
-        eligible: true,
-        statusKey: 'eligible',
-        badgeText: 'مسموح',
-        reason: `الموظف مؤهل للخصم (${used} من ${limit} مستخدم هذا الشهر).`
-      };
-    }
-
-    // تحديث الإحصائيات العلوية والهيدر والإعدادات
-    function refreshHeaderAndStats() {
-      document.getElementById('header-outlet-name').textContent = state.settings.outletName;
-      document.getElementById('header-discount-badge').textContent = `خصم الموظفين: ${state.settings.discountRate}% ثابت`;
-      document.getElementById('pos-currency-label').textContent = state.settings.currency;
-      document.getElementById('calc-rate-label').textContent = state.settings.discountRate;
-
-      const confirmedCount = state.transactions.length;
-      const totalDiscount = state.transactions.reduce((sum, t) => sum + Number(t.discountAmount || 0), 0);
-      const lockedEmployeesCount = state.employees.filter((emp) => !evaluateEmployeeEligibility(emp).eligible).length;
-      const pendingReconcileCount = state.transactions.filter((t) => !t.reconciled).length;
-
-      document.getElementById('stat-confirmed-count').textContent = confirmedCount;
-      document.getElementById('stat-total-discount').textContent = `${formatMoney(totalDiscount)} ${state.settings.currency}`;
-      document.getElementById('stat-locked-employees').textContent = lockedEmployeesCount;
-      document.getElementById('pending-reconcile-badge').textContent = pendingReconcileCount;
-    }
-
-    // =========================================================================
-    // منطق شاشة الكاشير والتحقق عبر OTP
-    // =========================================================================
-
-    function populatePosEmployeeSelect(selectedId = '') {
-      const select = document.getElementById('pos-emp-select');
-      select.innerHTML = '<option value="">-- اختر موظفاً من القائمة --</option>';
-
-      state.employees.forEach((emp) => {
-        const info = evaluateEmployeeEligibility(emp);
-        const opt = document.createElement('option');
-        opt.value = emp.id;
-        opt.textContent = `${emp.id} - ${emp.name} [${info.badgeText}]`;
-        if (emp.id === selectedId) {
-          opt.selected = true;
-        }
-        select.appendChild(opt);
-      });
-    }
-
-    function getSelectedPosEmployee() {
-      const idVal = document.getElementById('pos-emp-id-input').value.trim();
-      if (!idVal) return null;
-      return state.employees.find((e) => e.id.toLowerCase() === idVal.toLowerCase()) || null;
-    }
-
-    function renderPosEmployeeStatus() {
-      const idInput = document.getElementById('pos-emp-id-input').value.trim();
-      const box = document.getElementById('pos-employee-status-box');
-      const sendOtpBtn = document.getElementById('send-otp-btn');
-
-      if (!idInput) {
-        box.className = 'rounded-2xl border border-slate-200 bg-slate-50 p-4 transition';
-        box.innerHTML = `<div class="text-sm text-slate-500 text-center py-2">لم يتم تحديد موظف بعد. اختر موظفاً أو اكتب رقمه الوظيفي لعرض حالته وأهليته للخصم.</div>`;
-        sendOtpBtn.disabled = true;
-        return;
-      }
-
-      const emp = state.employees.find((e) => e.id.toLowerCase() === idInput.toLowerCase());
-      if (!emp) {
-        box.className = 'rounded-2xl border border-amber-300 bg-amber-50 p-4 transition';
-        box.innerHTML = `
-          <div class="flex items-center gap-2.5 text-amber-900">
-            <span class="text-xl">🔎</span>
-            <div>
-              <div class="text-sm font-extrabold">الرقم الوظيفي (${idInput}) غير مسجل في دليل الموظفين</div>
-              <div class="text-xs text-amber-800 mt-0.5">تأكد من الرقم أو أضف الموظف من تبويب "إدارة الموظفين والقفل التلقائي".</div>
-            </div>
-          </div>`;
-        sendOtpBtn.disabled = true;
-        return;
-      }
-
-      const info = evaluateEmployeeEligibility(emp);
-      const limit = Number(emp.monthlyLimit || state.settings.defaultMonthlyLimit || 1);
-      const used = Number(emp.usedCount || 0);
-
-      if (info.eligible) {
-        box.className = 'rounded-2xl border border-emerald-300 bg-emerald-50/80 p-4 transition';
-        box.innerHTML = `
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="text-base font-extrabold text-emerald-950">${emp.name}</span>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white">مسموح</span>
-              </div>
-              <div class="text-xs text-emerald-800 mt-1">
-                القسم: <strong>${emp.department || 'عام'}</strong> • واتساب: <span dir="ltr" class="font-mono">${emp.phone}</span> • الاستهلاك: <strong>${used}/${limit}</strong>
-              </div>
-            </div>
-            <div class="text-xs font-bold text-emerald-900 bg-white/80 px-3 py-1.5 rounded-xl border border-emerald-200 self-start sm:self-auto">
-              جاهز لإرسال OTP
-            </div>
-          </div>`;
-        sendOtpBtn.disabled = false;
-      } else {
-        box.className = 'rounded-2xl border border-rose-300 bg-rose-50 p-4 transition';
-        box.innerHTML = `
-          <div class="space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="text-base font-extrabold text-rose-950">${emp.name}</span>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-600 text-white">${info.badgeText}</span>
-              </div>
-              <span class="text-xs font-bold text-rose-800">الاستهلاك: ${used}/${limit}</span>
-            </div>
-            <p class="text-xs font-bold text-rose-800 leading-relaxed">
-              ⛔ ${info.reason}
-            </p>
-          </div>`;
-        sendOtpBtn.disabled = true;
-      }
-    }
-
-    function updateInvoiceCalculator() {
-      const grossRaw = parseFloat(document.getElementById('pos-gross-amount').value);
-      const gross = isNaN(grossRaw) || grossRaw < 0 ? 0 : grossRaw;
-      const rate = Number(state.settings.discountRate || 0);
-      const discount = Number(((gross * rate) / 100).toFixed(2));
-      const net = Number((gross - discount).toFixed(2));
-
-      document.getElementById('calc-rate-label').textContent = rate;
-      document.getElementById('calc-gross').textContent = `${formatMoney(gross)} ${state.settings.currency}`;
-      document.getElementById('calc-discount').textContent = `${formatMoney(discount)} ${state.settings.currency}`;
-      document.getElementById('calc-net').textContent = `${formatMoney(net)} ${state.settings.currency}`;
-
-      return { gross, rate, discount, net };
-    }
-
-    function stopOtpCountdown() {
-      if (state.otpIntervalId) {
-        clearInterval(state.otpIntervalId);
-        state.otpIntervalId = null;
-      }
-    }
-
-    function startOtpCountdown() {
-      stopOtpCountdown();
-      const timerBadge = document.getElementById('otp-timer-badge');
-      const verifyBtn = document.getElementById('verify-otp-btn');
-
-      const tick = () => {
-        if (!state.activeOtp) return;
-        const remainingMs = state.activeOtp.expiresAt - Date.now();
-        if (remainingMs <= 0) {
-          stopOtpCountdown();
-          timerBadge.textContent = 'انتهت صلاحية الكود';
-          timerBadge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700';
-          verifyBtn.disabled = true;
-          showToast('انتهت صلاحية كود OTP. أرسل كوداً جديداً للموظف.', 'warning');
-          return;
-        }
-        const totalSec = Math.ceil(remainingMs / 1000);
-        const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
-        const secs = String(totalSec % 60).padStart(2, '0');
-        timerBadge.textContent = `صالح لمدة ${mins}:${secs}`;
-        timerBadge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
-        verifyBtn.disabled = false;
-      };
-
-      tick();
-      state.otpIntervalId = setInterval(tick, 1000);
-    }
-
-    // إرسال كود OTP (محاكاة فورية + إرسال فعلي إذا تم ضبط Webhook)
-    async function handleSendOtp() {
-      const emp = getSelectedPosEmployee();
-      if (!emp) {
-        showToast('يرجى اختيار موظف صحيح أولاً.', 'error');
-        return;
-      }
-
-      const eligibility = evaluateEmployeeEligibility(emp);
-      if (!eligibility.eligible) {
-        showToast(eligibility.reason, 'error');
-        renderPosEmployeeStatus();
-        return;
-      }
-
-      const { gross, rate, discount, net } = updateInvoiceCalculator();
-      if (gross <= 0) {
-        showToast('يرجى إدخال قيمة إجمالية صحيحة للفاتورة أكبر من الصفر.', 'warning');
-        document.getElementById('pos-gross-amount').focus();
-        return;
-      }
-
-      const code = String(Math.floor(1000 + Math.random() * 9000));
-      const expiryMs = Number(state.settings.otpExpiryMinutes || 3) * 60 * 1000;
-      const nowText = formatNowArabic();
-
-      state.activeOtp = {
-        empId: emp.id,
-        empName: emp.name,
-        empDepartment: emp.department || 'عام',
-        phone: emp.phone,
-        code,
-        expiresAt: Date.now() + expiryMs,
-        grossAmount: gross,
-        discountRate: rate,
-        discountAmount: discount,
-        netAmount: net,
-        sentAtText: nowText
-      };
-
-      const messageText = `منفذ المنظفات (${state.settings.outletName}): رمز التحقق لمرة واحدة لخصم (${rate}%) على فاتورة بقيمة ${formatMoney(gross)} ${state.settings.currency} هو: ${code} (صالح لمدة ${state.settings.otpExpiryMinutes} دقائق).`;
-
-      // إرسال اختياري عبر Webhook إذا تم إعداده في الإعدادات
-      if (state.settings.webhookUrl && state.settings.webhookUrl.trim()) {
-        try {
-          const headers = { 'Content-Type': 'application/json' };
-          if (state.settings.webhookToken && state.settings.webhookToken.trim()) {
-            headers['Authorization'] = `Bearer ${state.settings.webhookToken.trim()}`;
-          }
-          await fetch(state.settings.webhookUrl.trim(), {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({
-              phone: emp.phone,
-              employeeId: emp.id,
-              employeeName: emp.name,
-              otpCode: code,
-              grossAmount: gross,
-              discountAmount: discount,
-              netAmount: net,
-              message: messageText
-            })
-          });
-        } catch (err) {
-          console.warn('تعذر الوصول للـ Webhook الخارجي، تم الإبقاء على الكود محلياً:', err);
-        }
-      }
-
-      // تحديث واجهة المعاينة والاختبار
-      const banner = document.getElementById('otp-delivery-banner');
-      banner.className = 'rounded-2xl border border-brand-300 bg-brand-50/70 p-4 space-y-3';
-      document.getElementById('otp-preview-text').innerHTML = `
-        <div class="text-brand-950 font-bold mb-1">تم إرسال الرمز إلى واتساب الموظف (${emp.name} - <span dir="ltr" class="font-mono">${emp.phone}</span>):</div>
-        <div class="bg-white rounded-xl p-2.5 border border-brand-200 text-slate-700">"${messageText}"</div>
-      `;
-
-      document.getElementById('otp-test-helper').classList.remove('hidden');
-      document.getElementById('otp-demo-code-value').textContent = code;
-      document.getElementById('pos-otp-input').value = '';
-      document.getElementById('pos-otp-input').focus();
-
-      startOtpCountdown();
-      showToast(`تم توليد وإرسال كود OTP للموظف ${emp.name}`, 'success');
-    }
-
-    // تأكيد كود OTP وقفل الموظف وإصدار رقم مرجعي للأمين
-    function handleVerifyOtp() {
-      const inputCode = document.getElementById('pos-otp-input').value.trim();
-
-      if (!state.activeOtp) {
-        showToast('لا يوجد كود OTP نشط حالياً. اضغط على "إرسال كود OTP" أولاً.', 'warning');
-        return;
-      }
-
-      if (Date.now() > state.activeOtp.expiresAt) {
-        stopOtpCountdown();
-        document.getElementById('verify-otp-btn').disabled = true;
-        showToast('انتهت صلاحية كود OTP. أرسل كوداً جديداً.', 'error');
-        return;
-      }
-
-      if (!inputCode || inputCode !== state.activeOtp.code) {
-        showToast('رمز التحقق غير صحيح. تأكد من الرقم الذي وصله الموظف.', 'error');
-        return;
-      }
-
-      const empIndex = state.employees.findIndex((e) => e.id === state.activeOtp.empId);
-      if (empIndex === -1) {
-        showToast('تعذر العثور على بيانات الموظف.', 'error');
-        return;
-      }
-
-      const emp = state.employees[empIndex];
-      const eligibility = evaluateEmployeeEligibility(emp);
-      if (!eligibility.eligible) {
-        showToast('هذا الموظف مقفل بالفعل ولا يمكن تمرير خصم جديد له.', 'error');
-        return;
-      }
-
-      // زيادة عداد الاستهلاك الشهري (مما يفعّل القفل التلقائي عند بلوغ الحد)
-      emp.usedCount = Number(emp.usedCount || 0) + 1;
-      state.employees[empIndex] = emp;
-
-      const trxCode = generateTrxCode();
-      const createdAt = formatNowArabic();
-
-      const transactionRecord = {
-        trxCode,
-        empId: emp.id,
-        empName: emp.name,
-        empDepartment: emp.department || 'عام',
-        grossAmount: state.activeOtp.grossAmount,
-        discountRate: state.activeOtp.discountRate,
-        discountAmount: state.activeOtp.discountAmount,
-        netAmount: state.activeOtp.netAmount,
-        createdAt,
-        reconciled: false
-      };
-
-      state.transactions.unshift(transactionRecord);
-      state.lastVerifiedTransaction = transactionRecord;
-      state.activeOtp = null;
-      stopOtpCountdown();
-
-      saveState();
-      refreshHeaderAndStats();
-      populatePosEmployeeSelect(emp.id);
-      renderPosEmployeeStatus();
-      renderEmployeesTable();
-      renderAuditTable();
-
-      // إظهار بطاقة النتيجة الجاهزة للنسخ في برنامج الأمين
-      document.getElementById('verify-otp-btn').disabled = true;
-      document.getElementById('otp-timer-badge').textContent = 'تم التأكيد والإغلاق';
-      document.getElementById('otp-timer-badge').className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-600 text-white';
-      document.getElementById('otp-test-helper').classList.add('hidden');
-
-      const afterInfo = evaluateEmployeeEligibility(emp);
-      const resultCard = document.getElementById('verified-result-card');
-      resultCard.classList.remove('hidden');
-      document.getElementById('result-trx-code').textContent = trxCode;
-      document.getElementById('result-emp-summary').textContent = `${emp.name} (رقم وظيفي: ${emp.id})`;
-      document.getElementById('result-amounts-summary').textContent =
-        `إجمالي ${formatMoney(transactionRecord.grossAmount)} | خصم ${transactionRecord.discountRate}% (${formatMoney(transactionRecord.discountAmount)}) | صافي ${formatMoney(transactionRecord.netAmount)} ${state.settings.currency}`;
-      document.getElementById('result-lock-summary').textContent = afterInfo.badgeText;
-      document.getElementById('result-lock-summary').className = afterInfo.eligible
-        ? 'font-bold text-emerald-700'
-        : 'font-bold text-rose-700';
-
-      document.getElementById('ameen-note-line').value =
-        `[${trxCode}] خصم موظف ${transactionRecord.discountRate}% - ${emp.name} (#${emp.id}) - صافي ${formatMoney(transactionRecord.netAmount)} ${state.settings.currency}`;
-
-      showToast(`تم تأكيد العملية ${trxCode} وقفل الموظف تلقائياً وفق الحد المسموح.`, 'success');
-    }
-
-    // نسخ سطر الملاحظات لبرنامج الأمين (مع fallback متوافق مع الإطارات المضمنة)
-    function copyAmeenNoteLine() {
-      const input = document.getElementById('ameen-note-line');
-      input.select();
-      input.setSelectionRange(0, 99999);
-      try {
-        document.execCommand('copy');
-        showToast('تم نسخ سطر الملاحظات للصقه مباشرة في فاتورة الأمين.', 'success');
-      } catch (err) {
-        showToast('حدد النص وانسخه يدوياً (Ctrl+C).', 'info');
-      }
-    }
-
-    function resetPosForNextSale() {
-      document.getElementById('pos-gross-amount').value = '';
-      document.getElementById('pos-otp-input').value = '';
-      document.getElementById('verified-result-card').classList.add('hidden');
-      document.getElementById('otp-delivery-banner').className = 'rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 space-y-3';
-      document.getElementById('otp-timer-badge').textContent = 'لا يوجد كود نشط';
-      document.getElementById('otp-timer-badge').className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700';
-      document.getElementById('otp-preview-text').textContent =
-        'عند الضغط على "إرسال كود OTP للموظف"، سيظهر هنا نص الرسالة المرسلة لهاتف الموظف مع أداة اختبار سريعة لتجربة النظام فوراً.';
-      document.getElementById('otp-test-helper').classList.add('hidden');
-      document.getElementById('verify-otp-btn').disabled = true;
-      state.activeOtp = null;
-      stopOtpCountdown();
-      updateInvoiceCalculator();
-    }
-
-    // =========================================================================
-    // منطق إدارة الموظفين والقفل التلقائي
-    // =========================================================================
-
-    function resetEmployeeForm() {
-      document.getElementById('employee-form').reset();
-      document.getElementById('emp-edit-original-id').value = '';
-      document.getElementById('emp-limit-field').value = state.settings.defaultMonthlyLimit || 1;
-      document.getElementById('emp-form-title').textContent = 'إضافة موظف جديد';
-      document.getElementById('emp-submit-btn').textContent = 'حفظ الموظف';
-      document.getElementById('emp-cancel-edit-btn').classList.add('hidden');
-    }
-
-    function startEditEmployee(empId) {
-      const emp = state.employees.find((e) => e.id === empId);
-      if (!emp) return;
-
-      document.getElementById('emp-edit-original-id').value = emp.id;
-      document.getElementById('emp-id-field').value = emp.id;
-      document.getElementById('emp-name-field').value = emp.name;
-      document.getElementById('emp-dept-field').value = emp.department || '';
-      document.getElementById('emp-phone-field').value = emp.phone;
-      document.getElementById('emp-limit-field').value = emp.monthlyLimit || 1;
-
-      document.getElementById('emp-form-title').textContent = `تعديل بيانات الموظف (${emp.name})`;
-      document.getElementById('emp-submit-btn').textContent = 'تحديث البيانات';
-      document.getElementById('emp-cancel-edit-btn').classList.remove('hidden');
-    }
-
-    function handleEmployeeFormSubmit(e) {
-      e.preventDefault();
-      const originalId = document.getElementById('emp-edit-original-id').value.trim();
-      const id = document.getElementById('emp-id-field').value.trim();
-      const name = document.getElementById('emp-name-field').value.trim();
-      const department = document.getElementById('emp-dept-field').value.trim();
-      const phone = document.getElementById('emp-phone-field').value.trim();
-      const monthlyLimit = Math.max(1, parseInt(document.getElementById('emp-limit-field').value, 10) || 1);
-
-      if (!id || !name || !phone) {
-        showToast('يرجى تعبئة الحقول الأساسية (الرقم الوظيفي، الاسم، رقم الهاتف).', 'warning');
-        return;
-      }
-
-      const duplicate = state.employees.find((emp) => emp.id.toLowerCase() === id.toLowerCase() && emp.id !== originalId);
-      if (duplicate) {
-        showToast(`الرقم الوظيفي (${id}) مستخدم بالفعل للموظف ${duplicate.name}.`, 'error');
-        return;
-      }
-
-      if (originalId) {
-        const idx = state.employees.findIndex((emp) => emp.id === originalId);
-        if (idx !== -1) {
-          state.employees[idx] = {
-            ...state.employees[idx],
-            id,
-            name,
-            department,
-            phone,
-            monthlyLimit
-          };
-          showToast(`تم تحديث بيانات الموظف ${name} بنجاح.`, 'success');
-        }
-      } else {
-        state.employees.push({
-          id,
-          name,
-          department,
-          phone,
-          monthlyLimit,
-          usedCount: 0,
-          manualLocked: false
-        });
-        showToast(`تمت إضافة الموظف ${name} إلى دليل المنفذ.`, 'success');
-      }
-
-      saveState();
-      refreshHeaderAndStats();
-      populatePosEmployeeSelect(id);
-      renderPosEmployeeStatus();
-      renderEmployeesTable();
-      resetEmployeeForm();
-    }
-
-    // فتح القفل أو إعادة تعيين عداد الموظف
-    function unlockOrResetEmployee(empId) {
-      const idx = state.employees.findIndex((e) => e.id === empId);
-      if (idx === -1) return;
-
-      state.employees[idx].usedCount = 0;
-      state.employees[idx].manualLocked = false;
-
-      saveState();
-      refreshHeaderAndStats();
-      populatePosEmployeeSelect(document.getElementById('pos-emp-id-input').value.trim());
-      renderPosEmployeeStatus();
-      renderEmployeesTable();
-      showToast(`تم فتح القفل وإعادة تعيين الاستهلاك للموظف ${state.employees[idx].name}.`, 'success');
-    }
-
-    // تبديل القفل اليدوي لموظف
-    function toggleManualLock(empId) {
-      const idx = state.employees.findIndex((e) => e.id === empId);
-      if (idx === -1) return;
-
-      state.employees[idx].manualLocked = !state.employees[idx].manualLocked;
-      const lockedNow = state.employees[idx].manualLocked;
-
-      saveState();
-      refreshHeaderAndStats();
-      populatePosEmployeeSelect(document.getElementById('pos-emp-id-input').value.trim());
-      renderPosEmployeeStatus();
-      renderEmployeesTable();
-      showToast(
-        lockedNow ? `تم قفل الموظف ${state.employees[idx].name} يدوياً.` : `تم رفع القفل اليدوي عن ${state.employees[idx].name}.`,
-        lockedNow ? 'warning' : 'success'
-      );
-    }
-
-    async function deleteEmployee(empId) {
-      const emp = state.employees.find((e) => e.id === empId);
-      if (!emp) return;
-
-      const confirmed = await openConfirmModal(
-        'حذف موظف من الدليل',
-        `هل أنت متأكد من حذف الموظف "${emp.name}" (رقم ${emp.id})؟ لن يؤثر ذلك على الفواتير السابقة في السجل.`,
-        'حذف الموظف'
-      );
-      if (!confirmed) return;
-
-      state.employees = state.employees.filter((e) => e.id !== empId);
-      saveState();
-      refreshHeaderAndStats();
-      populatePosEmployeeSelect();
-      renderPosEmployeeStatus();
-      renderEmployeesTable();
-      showToast(`تم حذف الموظف ${emp.name}.`, 'info');
-    }
-
-    async function handleMonthlyResetAll() {
-      const confirmed = await openConfirmModal(
-        'تصفير شهري لجميع الموظفين',
-        'سيؤدي هذا الإجراء إلى إعادة عداد المشتريات الشهرية إلى (0) وفتح القفل عن جميع الموظفين لبداية شهر جديد. هل تريد المتابعة؟',
-        'تصفير الجميع'
-      );
-      if (!confirmed) return;
-
-      state.employees = state.employees.map((emp) => ({
-        ...emp,
-        usedCount: 0,
-        manualLocked: false
-      }));
-
-      saveState();
-      refreshHeaderAndStats();
-      populatePosEmployeeSelect(document.getElementById('pos-emp-id-input').value.trim());
-      renderPosEmployeeStatus();
-      renderEmployeesTable();
-      showToast('تم تصفير العداد الشهري وفتح صلاحية الخصم لجميع الموظفين بنجاح.', 'success');
-    }
-
-    function renderEmployeesTable() {
-      const tbody = document.getElementById('employees-table-body');
-      const searchVal = (document.getElementById('emp-search-input')?.value || '').trim().toLowerCase();
-      const statusFilter = document.getElementById('emp-status-filter')?.value || 'all';
-
-      const filtered = state.employees.filter((emp) => {
-        const info = evaluateEmployeeEligibility(emp);
-        if (statusFilter !== 'all' && info.statusKey !== statusFilter) return false;
-        if (!searchVal) return true;
-        return (
-          emp.id.toLowerCase().includes(searchVal) ||
-          emp.name.toLowerCase().includes(searchVal) ||
-          (emp.department || '').toLowerCase().includes(searchVal)
-        );
-      });
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="6" class="py-8 text-center text-slate-400 font-semibold">
-              لا توجد نتائج مطابقة للبحث أو الفلتر المحدد.
-            </td>
-          </tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered
-        .map((emp) => {
-          const info = evaluateEmployeeEligibility(emp);
-          const limit = Number(emp.monthlyLimit || state.settings.defaultMonthlyLimit || 1);
-          const used = Number(emp.usedCount || 0);
-
-          const badgeClasses = {
-            eligible: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-            used_locked: 'bg-rose-100 text-rose-800 border-rose-200',
-            manual_locked: 'bg-amber-100 text-amber-900 border-amber-300'
-          };
-
-          return `
-            <tr class="hover:bg-slate-50/80 transition">
-              <td class="py-3 px-3 font-mono font-extrabold text-slate-900">${emp.id}</td>
-              <td class="py-3 px-3">
-                <div class="font-bold text-slate-900">${emp.name}</div>
-                <div class="text-xs text-slate-500">${emp.department || 'بدون قسم'}</div>
-              </td>
-              <td class="py-3 px-3 font-mono text-xs text-slate-600" dir="ltr">${emp.phone}</td>
-              <td class="py-3 px-3 font-bold text-slate-800">${used} / ${limit}</td>
-              <td class="py-3 px-3">
-                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold border ${badgeClasses[info.statusKey] || 'bg-slate-100 text-slate-700'}">
-                  ${info.badgeText}
-                </span>
-              </td>
-              <td class="py-3 px-3">
-                <div class="flex items-center justify-center gap-1.5 flex-wrap">
-                  ${
-                    !info.eligible
-                      ? `<button type="button" onclick="unlockOrResetEmployee('${emp.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition" title="فتح القفل وإعادة التعيين">فتح القفل</button>`
-                      : `<button type="button" onclick="toggleManualLock('${emp.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 text-xs font-bold transition" title="قفل يدوياً">قفل</button>`
-                  }
-                  <button type="button" onclick="startEditEmployee('${emp.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-100 text-slate-700 hover:text-brand-800 text-xs font-bold transition">تعديل</button>
-                  <button type="button" onclick="deleteEmployee('${emp.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">حذف</button>
-                </div>
-              </td>
-            </tr>`;
-        })
-        .join('');
-    }
-
-    // =========================================================================
-    // منطق سجل الفواتير والمطابقة مع برنامج الأمين
-    // =========================================================================
-
-    function toggleTransactionReconciled(trxCode) {
-      const idx = state.transactions.findIndex((t) => t.trxCode === trxCode);
-      if (idx === -1) return;
-
-      state.transactions[idx].reconciled = !state.transactions[idx].reconciled;
-      saveState();
-      refreshHeaderAndStats();
-      renderAuditTable();
-      showToast(
-        state.transactions[idx].reconciled
-          ? `تم تعليم المرجع ${trxCode} كـ "مطابق في الأمين".`
-          : `تمت إعادة المرجع ${trxCode} إلى "بانتظار المطابقة".`,
-        'success'
-      );
-    }
-
-    function getFilteredTransactions() {
-      const searchVal = (document.getElementById('audit-search-input')?.value || '').trim().toLowerCase();
-      const filterVal = document.getElementById('audit-reconcile-filter')?.value || 'all';
-
-      return state.transactions.filter((t) => {
-        if (filterVal === 'pending' && t.reconciled) return false;
-        if (filterVal === 'reconciled' && !t.reconciled) return false;
-        if (!searchVal) return true;
-        return (
-          t.trxCode.toLowerCase().includes(searchVal) ||
-          t.empId.toLowerCase().includes(searchVal) ||
-          t.empName.toLowerCase().includes(searchVal)
-        );
-      });
-    }
-
-    function renderAuditTable() {
-      const tbody = document.getElementById('audit-table-body');
-      const filtered = getFilteredTransactions();
-      document.getElementById('audit-filtered-count').textContent = filtered.length;
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="8" class="py-8 text-center text-slate-400 font-semibold">
-              لا توجد فواتير مطابقة لمعايير البحث الحالية.
-            </td>
-          </tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered
-        .map((t) => {
-          const statusBadge = t.reconciled
-            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">✅ مطابق في الأمين</span>`
-            : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900">⏳ بانتظار المطابقة</span>`;
-
-          return `
-            <tr class="hover:bg-slate-50/80 transition">
-              <td class="py-3 px-3 font-mono font-extrabold text-brand-800">${t.trxCode}</td>
-              <td class="py-3 px-3">
-                <div class="font-bold text-slate-900">${t.empName}</div>
-                <div class="text-xs text-slate-500">رقم وظيفي: ${t.empId}</div>
-              </td>
-              <td class="py-3 px-3 font-bold text-slate-800">${formatMoney(t.grossAmount)}</td>
-              <td class="py-3 px-3 font-extrabold text-amber-700">-${formatMoney(t.discountAmount)} (${t.discountRate}%)</td>
-              <td class="py-3 px-3 font-extrabold text-emerald-700">${formatMoney(t.netAmount)}</td>
-              <td class="py-3 px-3 text-xs text-slate-600">${t.createdAt}</td>
-              <td class="py-3 px-3">${statusBadge}</td>
-              <td class="py-3 px-3 text-center no-print">
-                <button
-                  type="button"
-                  onclick="toggleTransactionReconciled('${t.trxCode}')"
-                  class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                    t.reconciled
-                      ? 'bg-slate-100 hover:bg-amber-100 text-slate-700'
-                      : 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                  }"
-                >
-                  ${t.reconciled ? 'إلغاء المطابقة' : 'تأكيد المطابقة'}
-                </button>
-              </td>
-            </tr>`;
-        })
-        .join('');
-    }
-
-    // تصدير السجل إلى ملف CSV متوافق مع Excel / الأمين
-    function exportAuditToCsv() {
-      const rows = getFilteredTransactions();
-      if (rows.length === 0) {
-        showToast('لا توجد بيانات لتصديرها.', 'warning');
-        return;
-      }
-
-      const headers = [
-        'الرقم المرجعي',
-        'الرقم الوظيفي',
-        'اسم الموظف',
-        'القسم',
-        'الإجمالي قبل الخصم',
-        'نسبة الخصم %',
-        'قيمة الخصم',
-        'الصافي بعد الخصم',
-        'العملة',
-        'التاريخ والوقت',
-        'حالة المطابقة في الأمين'
-      ];
-
-      const csvLines = [
-        headers.join(','),
-        ...rows.map((r) =>
-          [
-            `"${r.trxCode}"`,
-            `"${r.empId}"`,
-            `"${r.empName}"`,
-            `"${r.empDepartment || ''}"`,
-            r.grossAmount.toFixed(2),
-            r.discountRate,
-            r.discountAmount.toFixed(2),
-            r.netAmount.toFixed(2),
-            `"${state.settings.currency}"`,
-            `"${r.createdAt}"`,
-            `"${r.reconciled ? 'مطابق في الأمين' : 'بانتظار المطابقة'}"`
-          ].join(',')
-        )
-      ];
-
-      // إضافة BOM لظهور الحروف العربية بشكل سليم في Excel
-      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `مطابقة_خصم_الموظفين_الأمين_${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
-      showToast('تم تصدير ملف CSV بنجاح.', 'success');
-    }
-
-    // =========================================================================
-    // منطق الإعدادات وإدارة البيانات والتبويبات
-    // =========================================================================
-
-    function populateSettingsForm() {
-      document.getElementById('set-outlet-name').value = state.settings.outletName;
-      document.getElementById('set-currency').value = state.settings.currency;
-      document.getElementById('set-discount-rate').value = state.settings.discountRate;
-      document.getElementById('set-otp-minutes').value = state.settings.otpExpiryMinutes;
-      document.getElementById('set-default-limit').value = state.settings.defaultMonthlyLimit;
-      document.getElementById('set-webhook-url').value = state.settings.webhookUrl || '';
-      document.getElementById('set-webhook-token').value = state.settings.webhookToken || '';
-    }
-
-    function handleSettingsSubmit(e) {
-      e.preventDefault();
-      state.settings = {
-        outletName: document.getElementById('set-outlet-name').value.trim() || DEFAULT_SETTINGS.outletName,
-        currency: document.getElementById('set-currency').value.trim() || DEFAULT_SETTINGS.currency,
-        discountRate: Math.max(0, parseFloat(document.getElementById('set-discount-rate').value) || 0),
-        otpExpiryMinutes: Math.max(1, parseInt(document.getElementById('set-otp-minutes').value, 10) || 3),
-        defaultMonthlyLimit: Math.max(1, parseInt(document.getElementById('set-default-limit').value, 10) || 1),
-        webhookUrl: document.getElementById('set-webhook-url').value.trim(),
-        webhookToken: document.getElementById('set-webhook-token').value.trim()
-      };
-
-      saveState();
-      refreshHeaderAndStats();
-      updateInvoiceCalculator();
-      renderPosEmployeeStatus();
-      renderEmployeesTable();
-      renderAuditTable();
-      showToast('تم حفظ إعدادات المنفذ ونسبة الخصم بنجاح.', 'success');
-    }
-
-    async function handleRestoreDemoData() {
-      const confirmed = await openConfirmModal(
-        'استعادة البيانات التجريبية',
-        'سيتم استبدال قائمة الموظفين وسجل الفواتير الحالية بالبيانات التجريبية الجاهزة للاختبار. هل تود الاستمرار؟',
-        'استعادة التجريبي'
-      );
-      if (!confirmed) return;
-
-      state.employees = structuredClone(SAMPLE_EMPLOYEES);
-      state.transactions = structuredClone(SAMPLE_TRANSACTIONS);
-      resetPosForNextSale();
-      saveState();
-      refreshHeaderAndStats();
-      populatePosEmployeeSelect();
-      renderPosEmployeeStatus();
-      renderEmployeesTable();
-      renderAuditTable();
-      showToast('تمت استعادة البيانات التجريبية بنجاح.', 'success');
-    }
-
-    async function handleClearAllData() {
-      const confirmed = await openConfirmModal(
-        'مسح جميع البيانات والسجلات',
-        'تحذير: سيتم حذف جميع الموظفين وجميع سجلات الفواتير والخصومات نهائياً من هذا المتصفح. هل أنت متأكد؟',
-        'مسح الكل'
-      );
-      if (!confirmed) return;
-
-      state.employees = [];
-      state.transactions = [];
-      resetPosForNextSale();
-      saveState();
-      refreshHeaderAndStats();
-      populatePosEmployeeSelect();
-      renderPosEmployeeStatus();
-      renderEmployeesTable();
-      renderAuditTable();
-      showToast('تم مسح جميع البيانات والسجلات بنجاح.', 'warning');
-    }
-
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-panel').forEach((panel) => panel.classList.add('hidden'));
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        btn.classList.remove('bg-white', 'text-brand-800', 'shadow-sm');
-        btn.classList.add('text-brand-100', 'hover:bg-white/10');
-      });
-
-      const targetPanel = document.getElementById(`tab-${tabName}`);
-      if (targetPanel) targetPanel.classList.remove('hidden');
-
-      const activeBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
-      if (activeBtn) {
-        activeBtn.classList.remove('text-brand-100', 'hover:bg-white/10');
-        activeBtn.classList.add('bg-white', 'text-brand-800', 'shadow-sm');
-      }
-    }
-
-    // ربط جميع الأحداث عند تحميل الصفحة
-    function bindEvents() {
-      // التبويبات
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-
-      // إدخال واختيار الموظف في شاشة الكاشير
-      document.getElementById('pos-emp-id-input').addEventListener('input', (e) => {
-        const val = e.target.value.trim();
-        const found = state.employees.find((emp) => emp.id.toLowerCase() === val.toLowerCase());
-        document.getElementById('pos-emp-select').value = found ? found.id : '';
-        renderPosEmployeeStatus();
-      });
-
-      document.getElementById('pos-emp-select').addEventListener('change', (e) => {
-        document.getElementById('pos-emp-id-input').value = e.target.value;
-        renderPosEmployeeStatus();
-      });
-
-      // الحاسبة والأزرار السريعة للمبالغ
-      document.getElementById('pos-gross-amount').addEventListener('input', updateInvoiceCalculator);
-      document.querySelectorAll('.quick-amount-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const addVal = parseFloat(btn.dataset.quickAdd) || 0;
-          const currentVal = parseFloat(document.getElementById('pos-gross-amount').value) || 0;
-          document.getElementById('pos-gross-amount').value = (currentVal + addVal).toFixed(2);
-          updateInvoiceCalculator();
-        });
-      });
-
-      document.getElementById('pos-clear-amount-btn').addEventListener('click', () => {
-        document.getElementById('pos-gross-amount').value = '';
-        updateInvoiceCalculator();
-      });
-
-      // إرسال وتأكيد كود OTP
-      document.getElementById('send-otp-btn').addEventListener('click', handleSendOtp);
-      document.getElementById('verify-otp-btn').addEventListener('click', handleVerifyOtp);
-
-      document.getElementById('fill-demo-otp-btn').addEventListener('click', () => {
-        if (!state.activeOtp) return;
-        document.getElementById('pos-otp-input').value = state.activeOtp.code;
-        showToast('تم إدخال كود الاختبار في الخانة.', 'info');
-      });
-
-      // نسخ سطر الأمين والطباعة وعملية جديدة
-      document.getElementById('copy-ameen-note-btn').addEventListener('click', copyAmeenNoteLine);
-      document.getElementById('print-receipt-btn').addEventListener('click', () => window.print());
-      document.getElementById('new-pos-sale-btn').addEventListener('click', resetPosForNextSale);
-
-      // إدارة الموظفين
-      document.getElementById('employee-form').addEventListener('submit', handleEmployeeFormSubmit);
-      document.getElementById('emp-cancel-edit-btn').addEventListener('click', resetEmployeeForm);
-      document.getElementById('emp-search-input').addEventListener('input', renderEmployeesTable);
-      document.getElementById('emp-status-filter').addEventListener('change', renderEmployeesTable);
-      document.getElementById('monthly-reset-all-btn').addEventListener('click', handleMonthlyResetAll);
-
-      // سجل المطابقة مع الأمين
-      document.getElementById('audit-search-input').addEventListener('input', renderAuditTable);
-      document.getElementById('audit-reconcile-filter').addEventListener('change', renderAuditTable);
-      document.getElementById('export-csv-btn').addEventListener('click', exportAuditToCsv);
-      document.getElementById('print-audit-btn').addEventListener('click', () => window.print());
-
-      // الإعدادات والبيانات
-      document.getElementById('settings-form').addEventListener('submit', handleSettingsSubmit);
-      document.getElementById('restore-demo-data-btn').addEventListener('click', handleRestoreDemoData);
-      document.getElementById('clear-all-data-btn').addEventListener('click', handleClearAllData);
-    }
-
-    // تهيئة التطبيق عند التحميل
-    document.addEventListener('DOMContentLoaded', () => {
-      loadInitialState();
-      bindEvents();
-      refreshHeaderAndStats();
-      populatePosEmployeeSelect();
-      renderPosEmployeeStatus();
-      updateInvoiceCalculator();
-      renderEmployeesTable();
-      renderAuditTable();
-      populateSettingsForm();
-      document.getElementById('emp-limit-field').value = state.settings.defaultMonthlyLimit || 1;
-    });
-  </script>
+    <div class="row" style="margin-top:10px">
+      <button class="b" onclick="saveEmp()">حفظ</button>
+      <button class="b s" onclick="csvf.click()">📥 استيراد CSV</button>
+      <input id="csvf" type="file" accept=".csv" class="hide" onchange="importCsv(this)">
+      <button class="b y" onclick="ask('تصفير استهلاك كل الموظفين؟',resetAll)">🔄 تصفير شهري</button>
+    </div>
+    <small style="color:var(--mu)">أعمدة CSV: رقم، اسم، قسم، هاتف، حد المرات، حد المبلغ. بعد الحفظ اضغط "PIN" لتعيين الرمز السري للموظف.</small>
+  </div>
+  <div class="card"><input id="es" placeholder="بحث بالاسم أو الرقم" oninput="empTable()"><div class="tw"><table id="etb"></table></div></div>
+</section>
+
+<section id="t-prod" class="hide">
+  <div class="card"><div class="row">
+    <div><label>الاسم</label><input id="p_name"></div>
+    <div><label>السعر</label><input id="p_price" type="number"></div>
+    <div><label>المخزون</label><input id="p_stock" type="number"></div>
+    <div><label>الباركود</label><input id="p_bc"></div>
+    <button class="b" onclick="saveProd()">إضافة</button>
+  </div></div>
+  <div class="card tw"><table id="ptb"></table></div>
+</section>
+
+<section id="t-dash" class="hide">
+  <div class="kp" id="kp"></div>
+  <div class="g2">
+    <div class="card"><h3 style="margin-top:0">مبيعات آخر 7 أيام</h3><div id="c7"></div></div>
+    <div class="card"><h3 style="margin-top:0">الأكثر مبيعاً</h3><div id="top"></div></div>
+  </div>
+</section>
+
+<section id="t-log" class="hide"><div class="card tw"><table id="ltb"></table></div></section>
+
+<section id="t-set" class="hide"><div class="card">
+  <div class="row">
+    <div><label>اسم المنفذ</label><input id="s_name"></div>
+    <div><label>العملة</label><input id="s_cur"></div>
+    <div><label>نسبة الخصم %</label><input id="s_pct" type="number" step="0.1"></div>
+  </div>
+  <p><button class="b" onclick="saveCfg()">حفظ الإعدادات</button></p>
+</div></section>
+
+</main>
+</div>
+
+<dialog id="pd">
+  <h3 style="margin-top:0">الرمز السري للموظف</h3>
+  <p id="pdn" style="color:var(--mu);margin:0 0 8px"></p>
+  <input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" onkeydown="if(event.key==='Enter')sell()">
+  <div class="row" style="margin-top:12px"><button class="b" onclick="sell()">تأكيد</button><button class="b s" onclick="pd.close()">إلغاء</button></div>
+</dialog>
+<dialog id="dlg"><p id="dq"></p><div class="row"><button class="b d" id="dy">متابعة</button><button class="b s" onclick="dlg.close()">إلغاء</button></div></dialog>
+<div id="toast"></div>
+
+<script>
+const SB=supabase.createClient('https://grwipcgmdjaccgpnxbhy.supabase.co','sb_publishable_UDRDe_a6Es7WGzDlF0KqwA_UhrmvGdW');
+const $=id=>document.getElementById(id),f2=n=>(+n||0).toFixed(2);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let role,cfg={discount_pct:1.5,currency:'ج.م',store_name:''},emps=[],prods=[],cart=[],cur=null,last=null,busy=false;
+const toast=m=>{const t=$('toast');t.textContent=m;t.className='on';clearTimeout(t._t);t._t=setTimeout(()=>t.className='',3200)};
+const ask=(m,fn)=>{$('dq').textContent=m;$('dy').onclick=()=>{dlg.close();fn()};dlg.showModal()};
+const run=async p=>{const r=await p;if(r.error){toast(r.error.message);throw r.error}return r.data};
+const why=e=>e.manual_lock?'مقفول يدوياً':!e.has_pin?'لم يُعيَّن PIN':e.used>=e.lim?'استنفد عدد المرات':e.spent>=e.max_amt?'استنفد الحد المالي':'';
+const tag=e=>why(e)?`<span class="tag t-no">${why(e)}</span>`:'<span class="tag t-ok">مسموح</span>';
+
+async function signIn(){const{error}=await SB.auth.signInWithPassword({email:em.value.trim(),password:pw.value});if(error)return toast('بيانات الدخول غير صحيحة');pw.value='';boot()}
+async function signOut(){await SB.auth.signOut();location.reload()}
+async function boot(){
+  const{data:{session}}=await SB.auth.getSession();if(!session)return;
+  const{data:p}=await SB.from('profiles').select('role,name').eq('id',session.user.id).maybeSingle();
+  if(!p){await SB.auth.signOut();return toast('هذا الحساب غير مربوط بدور. راجع المدير.')}
+  role=p.role;$('login').classList.add('hide');$('app').classList.remove('hide');$('who').textContent=p.name||role;
+  await Promise.all([loadCfg(),loadEmps(),loadProds()]);
+  const a=role==='admin';
+  const tabs=[['cash','🧾 الكاشير'],['inv','📋 الفواتير'],...(a?[['emp','👥 الموظفون'],['prod','📦 الأصناف'],['dash','📊 التقارير'],['log','🕵️ السجل'],['set','⚙️ الإعدادات']]:[])];
+  $('nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}" onclick="tab('${t[0]}')">${t[1]}</button>`).join('');tab('cash')}
+async function loadCfg(){const d=await run(SB.from('settings').select('*').eq('id',1).single());cfg=d;$('hn').textContent='🧼 '+d.store_name;document.title=d.store_name}
+async function loadEmps(){emps=await run(SB.from('employees').select('*').order('id'))}
+async function loadProds(){prods=await run(SB.from('products').select('*').order('name'))}
+function tab(t){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hide'));$('t-'+t).classList.remove('hide');
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+({cash:()=>{esel.innerHTML='<option value="">-- اختر موظفاً --</option>'+emps.map(e=>`<option value="${esc(e.id)}">${esc(e.name)} (${esc(e.id)})</option>`).join('');pick(cur?cur.id:'');grid();rc()},inv:invTable,emp:empTable,prod:prodTable,dash:dash,log:logTable,set:()=>{s_name.value=cfg.store_name;s_cur.value=cfg.currency;s_pct.value=cfg.discount_pct}})[t]()}
+
+/* ===== cashier ===== */
+function pick(id){cur=emps.find(e=>e.id===String(id).trim())||null;if(cur){eid.value=cur.id;esel.value=cur.id}
+einfo.innerHTML=cur?`<b>${esc(cur.name)}</b> — ${esc(cur.dept)} ${tag(cur)}<br>المرات: ${cur.used}/${cur.lim} • المستهلك: ${f2(cur.spent)} من ${f2(cur.max_amt)} ${esc(cfg.currency)}`:'اكتب الرقم الوظيفي أو اختر موظفاً.';rc()}
+function grid(){const q=$('q').value.trim();pg.innerHTML=prods.filter(p=>!q||p.name.includes(q)||p.barcode===q).map(p=>`<button ${p.stock<1?'disabled':''} onclick="add('${p.id}')">${esc(p.name)}<small>${f2(p.price)} ${esc(cfg.currency)} • متبقي ${p.stock}</small></button>`).join('')||'<p style="color:var(--mu)">لا توجد أصناف.</p>'}
+function scan(){const q=$('q').value.trim(),p=prods.find(p=>p.barcode===q)||prods.filter(p=>p.name.includes(q))[0];if(p){add(p.id);$('q').value='';grid()}else toast('الصنف غير موجود')}
+function add(id){const p=prods.find(p=>p.id===id),l=cart.find(c=>c.id===id),n=(l?l.q:0)+1;if(n>p.stock)return toast('لا يوجد مخزون كافٍ');l?l.q=n:cart.push({id,q:1});rc()}
+function qty(id,d){const l=cart.find(c=>c.id===id),p=prods.find(p=>p.id===id);l.q+=d;if(l.q>p.stock){l.q=p.stock;toast('وصلت لحد المخزون')}if(l.q<1)cart=cart.filter(c=>c.id!==id);rc()}
+const sums=()=>{const g=cart.reduce((s,c)=>s+prods.find(p=>p.id===c.id).price*c.q,0),d=Math.round(g*cfg.discount_pct)/100;return{g,d,n:g-d}};
+function rc(){const s=sums();$('cart').innerHTML=cart.length?cart.map(c=>{const p=prods.find(p=>p.id===c.id);return`<tr><td>${esc(p.name)}</td><td><button class="b s sm" onclick="qty('${c.id}',-1)">−</button> ${c.q} <button class="b s sm" onclick="qty('${c.id}',1)">+</button></td><td>${f2(p.price*c.q)}</td></tr>`}).join(''):'<tr><td style="color:var(--mu)">السلة فارغة.</td></tr>';
+$('tot').innerHTML=`<div><span>الإجمالي</span><span>${f2(s.g)}</span></div><div><span>الخصم (${cfg.discount_pct}%)</span><span>${f2(s.d)}</span></div><div class="n"><span>الصافي</span><span>${f2(s.n)} ${esc(cfg.currency)}</span></div>`;
+sellbtn.disabled=!(cart.length&&cur&&!why(cur))}
+function askPin(){const s=sums();if(cur.spent+s.g>cur.max_amt)return toast(`تتجاوز الحد المالي. المتبقي ${f2(cur.max_amt-cur.spent)}`);pdn.textContent=`${cur.name} — صافي ${f2(s.n)} ${cfg.currency}`;pin.value='';pd.showModal();pin.focus()}
+async function sell(){if(busy)return;const v=pin.value;if(!/^\d{4,6}$/.test(v))return toast('أدخل PIN من 4 إلى 6 أرقام');busy=true;
+const snap=cart.map(c=>{const p=prods.find(p=>p.id===c.id);return{n:p.name,q:c.q,pr:p.price}});
+const{data,error}=await SB.rpc('create_sale',{emp:cur.id,pin:v,items:cart.map(c=>({id:c.id,q:c.q}))});busy=false;pin.value='';
+if(error)return toast(error.message);
+if(!data.ok){await loadEmps();pick(cur.id);return toast(data.error)}
+pd.close();last={...data,en:cur.name,eid:cur.id,items:snap,ts:new Date()};cart=[];
+await Promise.all([loadEmps(),loadProds()]);pick(cur.id);grid();rc();
+done.classList.remove('hide');dinfo.innerHTML=`<b>${esc(data.trx)}</b><br>${esc(last.en)}<br>الإجمالي ${f2(data.gross)} • الخصم ${f2(data.disc)} • الصافي ${f2(data.net)}`;
+amin.value=`${data.trx} | خصم موظف ${last.eid} ${cfg.discount_pct}% | ${f2(data.disc)}`}
+function newSale(){cart=[];cur=null;eid.value='';esel.value='';done.classList.add('hide');pick('');grid()}
+function printSale(){receipt(last)}
+function receipt(v){const w=window.open('','','width=330,height=600');
+w.document.write(`<html dir="rtl"><body style="font:13px Tahoma;width:72mm;margin:0 auto"><h3 style="text-align:center;margin:4px">${esc(cfg.store_name)}</h3><p style="text-align:center;margin:2px">${esc(v.trx)}<br>${new Date(v.ts).toLocaleString('ar-EG')}</p><hr>الموظف: ${esc(v.en)} (${esc(v.eid)})<hr><table style="width:100%;font-size:12px">${v.items.map(i=>`<tr><td>${esc(i.n)}</td><td>${i.q}×${f2(i.pr)}</td><td>${f2(i.q*i.pr)}</td></tr>`).join('')}</table><hr>الإجمالي: ${f2(v.gross)}<br>الخصم: ${f2(v.disc)}<br><b>الصافي: ${f2(v.net)} ${esc(cfg.currency)}</b><p style="text-align:center">شكراً لتعاملكم</p></body></html>`);w.document.close();w.print()}
+
+/* ===== invoices ===== */
+let invs=[];
+async function invTable(){invs=await run(SB.from('invoices').select('*').order('created_at',{ascending:false}).limit(200));
+itb.innerHTML='<tr><th>المرجع</th><th>الموظف</th><th>الصافي</th><th>التاريخ</th><th>الحالة</th><th></th></tr>'+(invs.map(i=>`<tr><td>${esc(i.trx)}</td><td>${esc(i.employee_name)}</td><td>${f2(i.net)}</td><td>${new Date(i.created_at).toLocaleString('ar-EG')}</td><td>${i.returned?'<span class="tag t-no">مرتجع</span>':'<span class="tag t-ok">سليمة</span>'}</td><td><button class="b s sm" onclick="reprint('${esc(i.trx)}')">طباعة</button>${role==='admin'&&!i.returned?` <button class="b d sm" onclick="ask('إرجاع الفاتورة وإعادة المخزون؟',()=>retInv('${esc(i.trx)}'))">مرتجع</button>`:''}</td></tr>`).join('')||'<tr><td colspan=6 style="color:var(--mu)">لا توجد فواتير.</td></tr>')}
+function reprint(t){const i=invs.find(x=>x.trx===t);receipt({trx:i.trx,ts:i.created_at,en:i.employee_name,eid:i.employee_id,items:i.items,gross:i.gross,disc:i.disc,net:i.net})}
+async function retInv(t){await run(SB.rpc('return_invoice',{t}));await Promise.all([loadEmps(),loadProds()]);toast('تم الإرجاع');invTable()}
+function exportCsv(){const b=invs.map(i=>[i.trx,i.employee_id,i.employee_name,f2(i.gross),f2(i.disc),f2(i.net),i.created_at,i.returned?'مرتجع':'سليمة'].join(',')).join('\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFFالمرجع,الرقم,الاسم,الإجمالي,الخصم,الصافي,التاريخ,الحالة\n'+b],{type:'text/csv'}));a.download='invoices.csv';a.click()}
+
+/* ===== employees ===== */
+function empTable(){const q=es.value.trim();etb.innerHTML='<tr><th>الرقم</th><th>الاسم</th><th>الاستهلاك</th><th>الحالة</th><th></th></tr>'+emps.filter(e=>!q||e.name.includes(q)||e.id.includes(q)).map(e=>`<tr><td>${esc(e.id)}</td><td>${esc(e.name)}<br><small>${esc(e.dept)} • ${esc(e.phone||'')}</small></td><td>${e.used}/${e.lim}<br><small>${f2(e.spent)}/${f2(e.max_amt)}</small></td><td>${tag(e)}</td><td><button class="b s sm" onclick="editEmp('${esc(e.id)}')">تعديل</button> <button class="b y sm" onclick="setPin('${esc(e.id)}')">PIN</button> <button class="b s sm" onclick="lockEmp('${esc(e.id)}')">${e.manual_lock?'فك':'قفل'}</button> <button class="b d sm" onclick="ask('حذف الموظف؟',()=>delEmp('${esc(e.id)}'))">حذف</button></td></tr>`).join('')}
+async function saveEmp(){const id=f_id.value.trim(),n=f_name.value.trim();if(!id||!n)return toast('الرقم والاسم مطلوبان');
+await run(SB.from('employees').upsert({id,name:n,dept:f_dept.value.trim()||'عام',phone:f_ph.value.trim(),lim:+f_lim.value||2,max_amt:+f_max.value||1000}));
+['f_id','f_name','f_dept','f_ph','f_lim','f_max'].forEach(i=>$(i).value='');await loadEmps();empTable();toast('تم الحفظ')}
+function editEmp(id){const e=emps.find(x=>x.id===id);f_id.value=e.id;f_name.value=e.name;f_dept.value=e.dept;f_ph.value=e.phone||'';f_lim.value=e.lim;f_max.value=e.max_amt;scrollTo(0,0)}
+async function setPin(id){const p=prompt('أدخل PIN جديداً للموظف (4 إلى 6 أرقام):');if(p===null)return;await run(SB.rpc('set_employee_pin',{emp:id,pin:p}));await loadEmps();empTable();toast('تم تعيين الـ PIN')}
+async function lockEmp(id){const e=emps.find(x=>x.id===id);await run(SB.from('employees').update({manual_lock:!e.manual_lock}).eq('id',id));await loadEmps();empTable()}
+async function delEmp(id){await run(SB.from('employees').delete().eq('id',id));await loadEmps();empTable()}
+async function resetAll(){await run(SB.from('employees').update({used:0,spent:0}).neq('id',''));await loadEmps();empTable();toast('تم التصفير')}
+function importCsv(inp){const r=new FileReader();r.onload=async()=>{const rows=r.result.replace(/^\uFEFF/,'').split(/\r?\n/).map(l=>l.split(',').map(x=>x.trim())).filter(a=>a.length>=4&&/^\d+$/.test(a[0])).map(a=>({id:a[0],name:a[1],dept:a[2]||'عام',phone:a[3],lim:+a[4]||2,max_amt:+a[5]||1000}));
+if(!rows.length)return toast('لم أجد صفوفاً صالحة');await run(SB.from('employees').upsert(rows));await loadEmps();empTable();toast('تم استيراد '+rows.length+' موظف')};r.readAsText(inp.files[0]);inp.value=''}
+
+/* ===== products ===== */
+function prodTable(){ptb.innerHTML='<tr><th>الصنف</th><th>الباركود</th><th>السعر</th><th>المخزون</th><th></th></tr>'+prods.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.barcode||'')}</td><td>${f2(p.price)}</td><td>${p.stock<=5?`<span class="tag t-w">${p.stock} — قارب على النفاد</span>`:p.stock} <button class="b s sm" onclick="stk('${p.id}')">+ توريد</button></td><td><button class="b d sm" onclick="ask('حذف الصنف؟',()=>delProd('${p.id}'))">حذف</button></td></tr>`).join('')}
+async function stk(id){const n=parseInt(prompt('الكمية الموردة؟'),10);if(!(n>0))return;const p=prods.find(x=>x.id===id);await run(SB.from('products').update({stock:p.stock+n}).eq('id',id));await loadProds();prodTable()}
+async function saveProd(){const n=p_name.value.trim();if(!n||!+p_price.value)return toast('الاسم والسعر مطلوبان');await run(SB.from('products').insert({name:n,price:+p_price.value,stock:parseInt(p_stock.value)||0,barcode:p_bc.value.trim()||null}));['p_name','p_price','p_stock','p_bc'].forEach(i=>$(i).value='');await loadProds();prodTable()}
+async function delProd(id){await run(SB.from('products').delete().eq('id',id));await loadProds();prodTable()}
+
+/* ===== dashboard / log / settings ===== */
+function bars(el,rows){const m=Math.max(1,...rows.map(r=>r[1]));$(el).innerHTML=rows.map(r=>`<div class="bar"><span style="width:90px">${esc(r[0])}</span><i style="width:${r[1]/m*60}%"></i><span>${f2(r[1])}</span></div>`).join('')||'<p style="color:var(--mu)">لا توجد بيانات بعد.</p>'}
+async function dash(){const v=(await run(SB.from('invoices').select('*').eq('returned',false).order('created_at',{ascending:false}).limit(1000)));
+const day=new Date().toISOString().slice(0,10),sum=k=>v.reduce((s,i)=>s+ +i[k],0);
+kp.innerHTML=[['فواتير اليوم',v.filter(i=>i.created_at.slice(0,10)===day).length],['إجمالي المبيعات',f2(sum('gross'))],['إجمالي الخصومات',f2(sum('disc'))],['موظفون غير مسموحين',emps.filter(why).length],['أصناف قاربت النفاد',prods.filter(p=>p.stock<=5).length]].map(k=>`<div><small>${k[0]}</small><b>${k[1]}</b></div>`).join('');
+bars('c7',[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-i*864e5).toISOString().slice(0,10);return[d.slice(5),v.filter(x=>x.created_at.slice(0,10)===d).reduce((s,x)=>s+ +x.gross,0)]}).reverse());
+const t={};v.forEach(i=>i.items.forEach(l=>t[l.n]=(t[l.n]||0)+l.q*l.pr));bars('top',Object.entries(t).sort((a,b)=>b[1]-a[1]).slice(0,5))}
+async function logTable(){const d=await run(SB.from('audit_log').select('*').order('at',{ascending:false}).limit(200));ltb.innerHTML='<tr><th>الوقت</th><th>الإجراء</th></tr>'+d.map(l=>`<tr><td>${new Date(l.at).toLocaleString('ar-EG')}</td><td>${esc(l.action)}</td></tr>`).join('')}
+async function saveCfg(){await run(SB.from('settings').update({store_name:s_name.value,currency:s_cur.value,discount_pct:+s_pct.value||1.5}).eq('id',1));await loadCfg();toast('تم الحفظ')}
+
+boot();
+</script>
 </body>
 </html>
